@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/crypto.ts","./src/main.tsx","./src/text.ts","./src/types.ts","./src/components/lock.tsx","./src/components/mark.tsx","./src/components/sky.tsx","./src/components/wave.tsx","./src/views/notes.tsx","./src/views/phrases.tsx","./src/views/talkpage.tsx","./src/views/talks.tsx","./src/views/words.tsx"],"version":"5.9.3"}

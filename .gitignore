@@ -6,3 +6,5 @@ data/*.db-shm
 data/ecdict.csv
 .DS_Store
 .site-passphrase
+web/node_modules/
+web/dist/

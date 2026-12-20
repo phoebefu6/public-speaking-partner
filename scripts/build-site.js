@@ -23,7 +23,9 @@ import { displayName, knownLabels, speakerLabel } from '../public/labels.js';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const OUT = path.join(ROOT, 'docs');
-const SHELL = path.join(ROOT, 'scripts', 'site-shell.html');
+// The page itself is the React app in web/ (built by `npm run build-site`). It holds no content:
+// everything readable lives in the encrypted payload.json next to it.
+const APP = path.join(ROOT, 'web', 'dist');
 const PASSPHRASE_FILE = path.join(ROOT, '.site-passphrase');
 
 // PBKDF2 cost. The ciphertext is public, so the passphrase is the only thing between a
@@ -273,10 +275,13 @@ const payload = {
 const plaintext = JSON.stringify(payload);
 const sealed = encrypt(plaintext, passphrase);
 
+if (!fs.existsSync(path.join(APP, 'index.html'))) {
+  throw new Error('web/dist is missing - run `npm run build-site`, which builds the web app first.');
+}
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, 'payload.json'), JSON.stringify(sealed));
-fs.writeFileSync(path.join(OUT, 'index.html'), fs.readFileSync(SHELL, 'utf8'));
+fs.cpSync(APP, OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 
 // A leak here is published to the open web, so prove it rather than assume it: take real
@@ -288,7 +293,9 @@ const probes = [
   payload.words[0]?.context,
 ].filter(Boolean);
 
-const written = fs.readdirSync(OUT).map((f) => ({ f, text: fs.readFileSync(path.join(OUT, f), 'utf8') }));
+const written = fs.readdirSync(OUT, { recursive: true })
+  .filter((f) => fs.statSync(path.join(OUT, f)).isFile())
+  .map((f) => ({ f, text: fs.readFileSync(path.join(OUT, f), 'utf8') }));
 for (const probe of probes) {
   const needle = probe.slice(0, 48);
   for (const { f, text } of written) {
